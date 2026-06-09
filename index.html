@@ -264,6 +264,26 @@
         }
 
         .ws-footer span { color: #38b9c9; font-weight: 700; }
+
+        /* Audit CTA button */
+        .audit-cta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(45deg, #14395d, #38b9c9);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+            padding: 18px 30px;
+            border-radius: 50px;
+            margin: 30px 0 10px;
+            box-shadow: 0 6px 20px rgba(20,57,93,0.3);
+            transition: opacity 0.2s, transform 0.15s;
+        }
+        .audit-cta:hover { opacity: 0.88; transform: translateY(-2px); }
+        .audit-cta:active { transform: translateY(0); }
     </style>
 </head>
 <body>
@@ -321,6 +341,13 @@
                 </div>
             </div>
         </div>
+
+
+        <!-- Audit CTA -->
+        <a class="audit-cta" href="https://taniad2169.github.io/Broken-glass/" target="_blank" rel="noopener">
+            <i class="fas fa-magnifying-glass-chart"></i>
+            Click Here to Request a Website Audit
+        </a>
 
     </div>
 
