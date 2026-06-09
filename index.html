@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Penalty by State – WebSwan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Full-bleed animated background — same as your main site */
+        body {
+            background: linear-gradient(135deg, #14395d, #38b9c9, #14395d);
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at center, #38b9c9 0%, #14395d 50%, #14395d 100%);
+            opacity: 0.35;
+            animation: spotlightMove 15s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes spotlightMove {
+            0%,100% { transform: translate(0,0) scale(1); }
+            33%      { transform: translate(5%,5%) scale(1.1); }
+            66%      { transform: translate(-5%,-5%) scale(0.9); }
+        }
+
+        /* ── Page wrapper — full width white block, no floating card ── */
+        .page-wrap {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 60px rgba(20,57,93,0.4);
+        }
+
+        /* ── Header ── */
+        .ws-header {
+            background: linear-gradient(90deg, #14395d, #38b9c9, #14395d);
+            color: white;
+            padding: 30px 40px 26px;
+            text-align: center;
+        }
+
+        .ws-header .brand-tag {
+            font-size: 0.75rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            margin-bottom: 8px;
+        }
+
+        .ws-header h1 {
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .ws-header .subtitle {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            opacity: 0.85;
+        }
+
+        .shield-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* ── Body ── */
+        .ws-body {
+            padding: 40px clamp(20px, 5vw, 60px);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, rgba(56,185,201,0.12), rgba(20,57,93,0.06));
+            border-left: 6px solid #38b9c9;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 32px;
+            font-size: 0.9rem;
+            color: #14395d;
+            line-height: 1.6;
+        }
+
+        .info-banner strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 700;
+            color: #14395d;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .input-wrap {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        #stateInput {
+            flex: 1;
+            min-width: 0;
+            padding: 16px 22px;
+            border-radius: 50px;
+            border: 3px solid #ddd;
+            font-size: 16px;
+            color: #14395d;
+            transition: border-color 0.25s;
+            outline: none;
+            width: 100%;
+        }
+
+        #stateInput:focus { border-color: #38b9c9; }
+        #stateInput::placeholder { color: #aaa; }
+
+        .search-btn {
+            background: linear-gradient(45deg, #14395d, #38b9c9);
+            color: white;
+            border: none;
+            padding: 16px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            white-space: nowrap;
+            transition: opacity 0.2s, transform 0.15s;
+            flex-shrink: 0;
+        }
+
+        .search-btn:hover  { opacity: 0.88; transform: translateY(-2px); }
+        .search-btn:active { transform: translateY(0); }
+
+        /* On very small screens stack the button below the input */
+        @media (max-width: 420px) {
+            .input-wrap { flex-direction: column; }
+            .search-btn { width: 100%; justify-content: center; }
+        }
+
+        /* ── Result box ── */
+        .result-box {
+            margin-top: 30px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid #e3e3e3;
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .result-box.show { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity:0; transform:translateY(12px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        .result-header {
+            background: linear-gradient(90deg, #14395d, #38b9c9);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .result-body { padding: 20px; background: #f9f9f9; }
+
+        .url-row {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.8rem;
+            color: #555;
+            word-break: break-all;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-open {
+            flex: 1;
+            min-width: 140px;
+            background: linear-gradient(45deg, #14395d, #38b9c9);
+            color: white;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.95rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn-open:hover { opacity: 0.88; }
+
+        .btn-copy {
+            background: white;
+            color: #14395d;
+            border: 2px solid #14395d;
+            padding: 14px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s, color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .btn-copy:hover { background: #14395d; color: white; }
+
+        /* ── Footer ── */
+        .ws-footer {
+            padding: 20px 40px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 20px;
+        }
+
+        .ws-footer span { color: #38b9c9; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+    <!-- Header -->
+    <div class="ws-header">
+        <i class="fas fa-shield-halved shield-icon"></i>
+        <p class="brand-tag">WebSwan Tools</p>
+        <h1>Website Penalty by State</h1>
+        <p class="subtitle">Look up compliance penalties &amp; regulations for any US state</p>
+    </div>
+
+    <!-- Body -->
+    <div class="ws-body">
+
+        <div class="info-banner">
+            <strong><i class="fas fa-circle-info" style="margin-right:6px;"></i>How it works</strong>
+            Enter a US state below and we'll pull up compliance &amp; penalty information for websites operating in that state — including ADA, privacy laws, and more.
+        </div>
+
+        <label class="form-label" for="stateInput">
+            <i class="fas fa-map-location-dot" style="color:#38b9c9; margin-right:6px;"></i>Enter a State
+        </label>
+
+        <div class="input-wrap">
+            <input
+                type="text"
+                id="stateInput"
+                placeholder="e.g. California, Texas, Florida…"
+                autocomplete="off"
+                onkeydown="if(event.key==='Enter') searchStateCompliance()"
+            />
+            <button class="search-btn" onclick="searchStateCompliance()">
+                <i class="fas fa-magnifying-glass"></i> Search
+            </button>
+        </div>
+
+        <!-- Result -->
+        <div class="result-box" id="stateResult">
+            <div class="result-header">
+                <i class="fas fa-gavel"></i>
+                <span id="selectedStateName">State Compliance</span>
+            </div>
+            <div class="result-body">
+                <div class="url-row" id="stateLinkDisplay"></div>
+                <div class="result-actions">
+                    <a class="btn-open" id="stateLinkAnchor" href="#" target="_blank" rel="noopener">
+                        <i class="fas fa-arrow-up-right-from-square"></i> Open Results
+                    </a>
+                    <button class="btn-copy" onclick="copyStateLink()">
+                        <i class="fas fa-copy"></i> Copy Link
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="ws-footer">
+        Powered by <span>WebSwan</span> · Digital Marketing Solutions
+    </div>
+
+</div>
+
+<script>
+    function searchStateCompliance() {
+        const val = document.getElementById('stateInput').value.trim();
+        if (!val) { document.getElementById('stateInput').focus(); return; }
+        const url = `https://www.google.com/search?q=state+of+${encodeURIComponent(val)}+website+compliance+penalty`;
+        document.getElementById('selectedStateName').innerText = val + ' Compliance';
+        document.getElementById('stateLinkDisplay').innerText = url;
+        document.getElementById('stateLinkAnchor').href = url;
+        document.getElementById('stateResult').classList.add('show');
+    }
+
+    function copyStateLink() {
+        const url = document.getElementById('stateLinkDisplay')?.innerText;
+        if (!url) return;
+        navigator.clipboard?.writeText(url).then(() => {
+            const btn = document.querySelector('.btn-copy');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => btn.innerHTML = orig, 2000);
+        });
+    }
+</script>
+
+</body>
+</html>
